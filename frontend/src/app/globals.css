@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-poppins), sans-serif;
+}
+
+@theme {
+  --color-dark-green: #0a3323;
+  --color-moss: #839958;
+  --color-beige: #f7f4d5;
+  --color-rosy: #d3968c;
+  --color-midnight: #105666;
+
+  /* Derived shades */
+  --color-ink: #051c13; /* readable text on moss and rosy */
+  --color-page: #fbfaec;
+  --color-card: #fffef8;
+  --color-line: #e3e0c0;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-dark-green);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-midnight);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-card p-5;
+  }
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-moss px-5 py-2.5 font-semibold text-ink hover:bg-moss/85 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply border border-midnight bg-transparent text-midnight hover:bg-midnight/10;
+  }
+}
