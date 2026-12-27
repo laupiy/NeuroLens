@@ -27,6 +27,10 @@ export function ModelBanner({ status, refresh }: ReturnType<typeof useModelStatu
         status && !status.available ? "border-rosy bg-rosy/20" : "border-line bg-card"
       }`}
     >
+      <span
+        aria-hidden
+        className={`size-2.5 rounded-full ${!status ? "animate-pulse bg-line" : status.available ? "bg-moss" : "bg-rosy"}`}
+      />
       <span className="min-w-0 flex-1 break-words">
         {status ? status.message : "Memeriksa status model…"}
       </span>

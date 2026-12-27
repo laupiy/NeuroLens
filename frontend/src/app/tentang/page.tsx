@@ -36,7 +36,8 @@ export default function AboutPage() {
         <h2 className="text-xl font-semibold">Batasan</h2>
         <p>
           NeuroLens hanya ditujukan untuk daun jambu biji. Aplikasi ini menunjukkan adanya
-          kelainan visual, bukan mendiagnosis jenis penyakit atau penyebabnya.
+          kelainan visual, lalu sistem pakar memperkirakan hama atau penyakitnya. Hasilnya adalah
+          perkiraan, bukan pengganti pemeriksaan ahli.
         </p>
       </section>
     </>

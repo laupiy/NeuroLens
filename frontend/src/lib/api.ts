@@ -1,4 +1,11 @@
-export type Label = "healthy_leaf" | "leaf_anomaly";
+export type Label =
+  | "healthy_leaf"
+  | "leaf_anomaly"
+  | "bercak_nekrotik"
+  | "karat_alga"
+  | "kutu_putih"
+  | "lubang_gigitan"
+  | "embun_jelaga";
 
 /** Coordinates are fractions (0-1) of the image size. */
 export type Box = {
@@ -41,6 +48,19 @@ const upload = <T>(image: Blob, save: boolean) => {
 };
 export const detectAndSave = (image: Blob) => upload<Detection>(image, true);
 export const detectLive = (image: Blob) => upload<Result>(image, false);
+
+export type Symptom = { code: string; text: string };
+export type Diagnosis = {
+  detected: string[];
+  results: { code: string; name: string; advice: string; cf: number; rules: string[] }[];
+};
+export const getSymptoms = () => request<Symptom[]>("/symptoms");
+export const diagnose = (symptoms: Record<string, number>, detectionId?: number) =>
+  request<Diagnosis>("/diagnoses", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ symptoms, detection_id: detectionId ?? null }),
+  });
 
 export const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);

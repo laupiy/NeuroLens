@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { imageUrl, type Detection } from "@/lib/api";
 import { BoxOverlay, LabelBadge, ResultList } from "./Results";
@@ -58,6 +59,7 @@ export default function HistoryGrid({ detections }: { detections: Detection[] })
             </BoxOverlay>
             <p className="text-dark-green/80">{formatDate(selected.created_at)}</p>
             <ResultList result={selected} />
+            <Link href={`/diagnosa?id=${selected.id}`} className="btn">Diagnosis dari foto ini</Link>
           </div>
         )}
         <form method="dialog" className="mt-5 text-right">

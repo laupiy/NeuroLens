@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Icon from "@/components/Icon";
 import { ModelBanner, useModelStatus } from "@/components/ModelStatus";
 import PageHeader from "@/components/PageHeader";
 import { BoxOverlay, ResultList } from "@/components/Results";
@@ -132,9 +133,11 @@ export default function CameraPage() {
             />
           </BoxOverlay>
         ) : (
-          <p className="grid aspect-video place-items-center rounded-lg bg-beige/60 p-4 text-center">
-            Kamera belum aktif.
-          </p>
+          <div className="grid aspect-video place-content-center justify-items-center gap-2 rounded-xl bg-dark-green p-4 text-center text-beige">
+            <Icon name="camera" />
+            <p className="font-semibold">Kamera belum aktif</p>
+            <p className="text-sm text-beige/75">Siapkan satu daun di tempat yang terang.</p>
+          </div>
         )}
 
         <div className="flex flex-wrap gap-3">
