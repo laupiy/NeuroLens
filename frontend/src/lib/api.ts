@@ -60,6 +60,8 @@ export const getModelStatus = () => request<ModelStatus>("/model");
 export const getStats = () => request<Stats>("/stats");
 export const getHistory = (limit: number, before?: number) =>
   request<Detection[]>(`/detections?limit=${limit}${before ? `&before=${before}` : ""}`);
+export const deleteDetection = (id: number) =>
+  request<null>(`/detections/${id}`, { method: "DELETE" });
 export const imageUrl = (id: number) => `/api/detections/${id}/image`;
 
 const upload = <T>(path: string, file: Blob, name = "image.jpg") => {

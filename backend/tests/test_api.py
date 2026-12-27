@@ -95,6 +95,25 @@ def test_results_are_saved_counted_and_paged(client, monkeypatch):
     assert client.get(f"/api/detections/{older[0]['id']}/image").content[:2] == b"\xff\xd8"
 
 
+def test_history_can_be_deleted(client, monkeypatch):
+    monkeypatch.setattr(detector, "detect", lambda _: [box("healthy_leaf")])
+    kept, removed = post(client).json()["id"], post(client).json()["id"]
+
+    def locked(*_, **__):
+        raise PermissionError
+
+    with monkeypatch.context() as patch:
+        patch.setattr("pathlib.Path.unlink", locked)
+        assert client.delete(f"/api/detections/{removed}").status_code == 409
+    assert client.get("/api/stats").json()["total"] == 2  # nothing is half deleted
+
+    assert client.delete(f"/api/detections/{removed}").status_code == 204
+    assert not db.image_path(removed).exists()
+    assert client.delete(f"/api/detections/{removed}").status_code == 404
+    assert [d["id"] for d in client.get("/api/detections").json()] == [kept]
+    assert db.image_path(kept).exists()
+
+
 def test_live_frames_are_not_saved(client, monkeypatch):
     monkeypatch.setattr(detector, "detect", lambda _: [box("color_anomaly")])
     assert post(client, save=False).json()["label"] == "leaf_anomaly"

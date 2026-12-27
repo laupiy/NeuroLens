@@ -7,6 +7,12 @@ Deteksi kondisi daun jambu biji (*Psidium guajava*) dengan YOLOv8 dari foto, vid
 
 ## Menjalankan
 
+Pasang dulu [Python 3.11](https://www.python.org/downloads/release/python-3119/) dan [Node.js](https://nodejs.org) (LTS).
+Di Windows, klik dua kali `start.bat`, lalu buka http://localhost:3000. Pertama kali butuh internet dan agak
+lama karena mengunduh dependensi. Model `backend/models/best.pt` sudah ikut di repo.
+
+Atau jalankan manual:
+
 Backend (terminal 1, Python 3.11):
 
 ```powershell
@@ -73,6 +79,7 @@ masuk riwayat. Koordinat adalah pecahan 0-1 dari lebar dan tinggi gambar:
 
 Jika disimpan, respons juga berisi `id` dan `created_at`. Tanpa model, API menjawab 503.
 `GET /api/model` memberi status model.
+`DELETE /api/detections/{id}` menghapus satu riwayat beserta gambarnya secara permanen.
 
 ## API video dan webcam
 

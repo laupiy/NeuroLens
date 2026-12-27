@@ -51,6 +51,15 @@ def history(limit: int, before: int | None) -> list[dict]:
     return [_to_dict(row) for row in rows]
 
 
+def delete(detection_id: int) -> bool:
+    # The image is deleted inside the transaction: if it fails, the row stays.
+    with closing(_connect()) as conn, conn:
+        found = conn.execute("DELETE FROM detections WHERE id = ?", (detection_id,)).rowcount > 0
+        if found:
+            image_path(detection_id).unlink(missing_ok=True)
+    return found
+
+
 def stats() -> dict:
     with closing(_connect()) as conn:
         row = conn.execute(

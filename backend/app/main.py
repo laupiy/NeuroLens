@@ -96,6 +96,16 @@ def get_image(detection_id: int):
     return FileResponse(path)
 
 
+@app.delete("/api/detections/{detection_id}", status_code=204)
+def delete_detection(detection_id: int):
+    try:
+        found = db.delete(detection_id)
+    except PermissionError:  # Windows: the image is still being sent to a browser
+        raise HTTPException(409, "Gambar sedang dibuka. Coba lagi sebentar.")
+    if not found:
+        raise HTTPException(404, "Riwayat tidak ditemukan.")
+
+
 live_sessions: OrderedDict[str, TrackSession] = OrderedDict()
 SessionId = Annotated[str, Path(min_length=8, max_length=64)]
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { imageUrl, type Detection } from "@/lib/api";
+import { errorMessage, imageUrl, type Detection } from "@/lib/api";
 import { BoxOverlay, LabelBadge, ResultList } from "./Results";
 
 const formatDate = (iso: string) =>
@@ -10,9 +10,30 @@ const formatDate = (iso: string) =>
 
 /* Images come from the local backend, so next/image optimisation adds nothing here. */
 /* eslint-disable @next/next/no-img-element */
-export default function HistoryGrid({ detections }: { detections: Detection[] }) {
+export default function HistoryGrid({
+  detections,
+  onDelete,
+}: {
+  detections: Detection[];
+  /** Without it the delete button is hidden. */
+  onDelete?: (id: number) => Promise<void>;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<Detection | null>(null);
+  const [step, setStep] = useState<"idle" | "confirm" | "deleting">("idle");
+  const [error, setError] = useState("");
+
+  async function remove(id: number) {
+    setStep("deleting");
+    setError("");
+    try {
+      await onDelete?.(id);
+      dialog.current?.close();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+    setStep("idle");
+  }
 
   return (
     <>
@@ -22,6 +43,8 @@ export default function HistoryGrid({ detections }: { detections: Detection[] })
             <button
               onClick={() => {
                 setSelected(detection);
+                setStep("idle");
+                setError("");
                 dialog.current?.showModal();
               }}
               className="w-full cursor-pointer overflow-hidden rounded-xl border border-line bg-card text-left hover:border-moss"
@@ -59,7 +82,37 @@ export default function HistoryGrid({ detections }: { detections: Detection[] })
             </BoxOverlay>
             <p className="text-dark-green/80">{formatDate(selected.created_at)}</p>
             <ResultList result={selected} />
-            <Link href={`/diagnosa?id=${selected.id}`} className="btn">Diagnosis dari foto ini</Link>
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/diagnosa?id=${selected.id}`} className="btn">Diagnosis dari foto ini</Link>
+              {onDelete && step === "idle" && (
+                <button onClick={() => setStep("confirm")} className="btn bg-rosy hover:bg-rosy/85">
+                  Hapus
+                </button>
+              )}
+            </div>
+            {step !== "idle" && (
+              <div role="group" aria-label="Konfirmasi hapus" className="notice space-y-3">
+                <p>Hapus foto dan hasil deteksi ini? Tindakan ini tidak bisa dibatalkan.</p>
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    onClick={() => remove(selected.id)}
+                    disabled={step === "deleting"}
+                    className="btn bg-rosy hover:bg-rosy/85"
+                  >
+                    {step === "deleting" ? "Menghapus…" : "Ya, hapus"}
+                  </button>
+                  <button
+                    autoFocus
+                    onClick={() => setStep("idle")}
+                    disabled={step === "deleting"}
+                    className="btn btn-secondary"
+                  >
+                    Batal
+                  </button>
+                </div>
+              </div>
+            )}
+            {error && <p role="alert" className="notice">Gagal menghapus: {error}</p>}
           </div>
         )}
         <form method="dialog" className="mt-5 text-right">

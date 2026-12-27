@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import HistoryGrid from "@/components/HistoryGrid";
 import PageHeader from "@/components/PageHeader";
-import { errorMessage, getHistory, type Detection } from "@/lib/api";
+import { deleteDetection, errorMessage, getHistory, type Detection } from "@/lib/api";
 
 const PAGE_SIZE = 12;
 
@@ -35,10 +35,15 @@ export default function HistoryPage() {
     setLoading(false);
   }
 
+  async function remove(id: number) {
+    await deleteDetection(id);
+    setDetections((current) => current && current.filter((detection) => detection.id !== id));
+  }
+
   return (
     <>
       <PageHeader title="Riwayat">
-        Semua hasil deteksi yang tersimpan. Pilih gambar untuk melihat detailnya.
+        Semua hasil deteksi yang tersimpan. Pilih gambar untuk melihat detail atau menghapusnya.
       </PageHeader>
       {error && (
         <p role="alert" className="rounded-lg bg-rosy/20 p-3">
@@ -46,7 +51,7 @@ export default function HistoryPage() {
         </p>
       )}
       {!detections && !error && <p>Memuat riwayat…</p>}
-      {detections?.length === 0 && (
+      {detections?.length === 0 && !hasMore && (
         <div className="card space-y-4">
           <p>Belum ada hasil deteksi.</p>
           <Link href="/deteksi" className="btn">
@@ -54,7 +59,7 @@ export default function HistoryPage() {
           </Link>
         </div>
       )}
-      {detections && <HistoryGrid detections={detections} />}
+      {detections && <HistoryGrid detections={detections} onDelete={remove} />}
       {hasMore && (
         <button onClick={loadMore} disabled={loading} className="btn btn-secondary">
           {loading ? "Memuat…" : "Muat lebih banyak"}
