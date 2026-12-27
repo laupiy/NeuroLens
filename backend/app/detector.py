@@ -5,8 +5,10 @@ from threading import Lock
 import numpy as np
 
 MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "best.pt"
-CLASSES = {"healthy_leaf", "leaf_anomaly"}
+CLASSES = {"healthy_leaf", "color_anomaly", "chewing_damage"}
 MIN_CONFIDENCE = 0.25
+# ByteTrack uses weaker detections only to keep following objects it already knows.
+TRACK_MIN_CONFIDENCE = 0.1
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -70,9 +72,33 @@ def detect(image: np.ndarray) -> list[dict]:
     ]
 
 
+def new_tracker():
+    from ultralytics.trackers.byte_tracker import BYTETracker
+    from ultralytics.utils import YAML, IterableSimpleNamespace
+    from ultralytics.utils.checks import check_yaml
+
+    return BYTETracker(IterableSimpleNamespace(**YAML.load(check_yaml("bytetrack.yaml"))))
+
+
+def track(image: np.ndarray, tracker) -> list[dict]:
+    """Like detect(), with a track_id per box that stays the same between frames given to one tracker."""
+    with _lock:
+        model = _load()
+        boxes = model.predict(image, conf=TRACK_MIN_CONFIDENCE, verbose=False)[0].boxes.cpu().numpy()
+        rows = tracker.update(boxes)
+    results = []
+    for *_, track_id, conf, cls, index in rows.tolist():
+        x1, y1, x2, y2 = boxes.xyxyn[int(index)].tolist()
+        results.append(
+            {"label": model.names[int(cls)], "confidence": conf, "x1": x1, "y1": y1, "x2": x2, "y2": y2,
+             "track_id": int(track_id)}
+        )
+    return results
+
+
 def classify(boxes: list[dict]) -> str | None:
-    """One label per image: any anomaly wins; None means no leaf was found."""
+    """One label per image: any anomaly class gives leaf_anomaly; None means no leaf was found."""
     labels = {box["label"] for box in boxes}
-    if "leaf_anomaly" in labels:
+    if labels - {"healthy_leaf"}:
         return "leaf_anomaly"
     return "healthy_leaf" if labels else None

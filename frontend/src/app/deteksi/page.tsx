@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Icon from "@/components/Icon";
+import ModeNav from "@/components/ModeNav";
 import { ModelBanner, useModelStatus } from "@/components/ModelStatus";
 import PageHeader from "@/components/PageHeader";
 import { BoxOverlay, ResultList } from "@/components/Results";
@@ -45,6 +46,7 @@ export default function DetectPage() {
       <PageHeader title="Deteksi Daun">
         Unggah foto daun jambu biji. Hasil deteksi otomatis tersimpan di riwayat.
       </PageHeader>
+      <ModeNav />
       <ModelBanner {...model} />
 
       <section className="card space-y-5">

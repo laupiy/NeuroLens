@@ -3,3 +3,4 @@ uvicorn
 python-multipart
 opencv-python
 ultralytics==8.4.240
+lap

@@ -26,7 +26,7 @@ export default function Sidebar() {
           <Link
             key={href}
             href={href}
-            aria-current={pathname === href ? "page" : undefined}
+            aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}
             className="flex flex-1 flex-col items-center gap-1 py-2.5 text-xs hover:bg-beige/10 focus-visible:outline-beige aria-[current=page]:bg-beige aria-[current=page]:font-semibold aria-[current=page]:text-dark-green md:flex-none md:flex-row md:gap-3 md:rounded-full md:px-4 md:text-base"
           >
             <Icon name={icon} />

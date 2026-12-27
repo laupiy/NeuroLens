@@ -1,6 +1,6 @@
 # NeuroLens
 
-Deteksi kondisi daun jambu biji (*Psidium guajava*) dengan YOLOv8.
+Deteksi kondisi daun jambu biji (*Psidium guajava*) dengan YOLOv8 dari foto, video, dan webcam.
 
 - `frontend/`: Next.js, TypeScript, Tailwind CSS
 - `backend/`: FastAPI, OpenCV, Ultralytics YOLOv8, SQLite
@@ -33,7 +33,8 @@ Training dilakukan terpisah dari aplikasi. Nama kelas di `data.yaml` harus persi
 ```yaml
 names:
   0: healthy_leaf
-  1: leaf_anomaly
+  1: color_anomaly
+  2: chewing_damage
 ```
 
 Pakai runtime GPU dan versi Ultralytics yang sama dengan `backend/requirements.txt`. Sesuaikan
@@ -52,24 +53,38 @@ files.download(str(model.trainer.best))  # best.pt
 ## Memasang model
 
 Salin bobot hasil training ke `backend/models/best.pt`, lalu tekan **Periksa lagi** di aplikasi.
-Untuk mengganti model, timpa file itu. Backend memuat versi baru pada permintaan berikutnya tanpa restart.
-Model harus berupa model deteksi dengan tepat dua kelas: `healthy_leaf` dan `leaf_anomaly`.
+Backend memuat model sekali saat dimulai. Untuk mengganti model, timpa file itu. Versi baru dimuat pada
+permintaan berikutnya tanpa restart.
+Model harus berupa model deteksi dengan tepat tiga kelas: `healthy_leaf`, `color_anomaly`, dan `chewing_damage`.
 Gunakan hanya file `.pt` buatan sendiri atau tepercaya, karena file itu dapat menjalankan kode saat dimuat.
 
-Satu gambar dihitung anomali jika ada minimal satu `leaf_anomaly`. Batas confidence diatur lewat
+Satu gambar dihitung anomali (`leaf_anomaly`) jika ada minimal satu `color_anomaly` atau `chewing_damage`.
+Riwayat dari model dua kelas yang lama tetap terbaca. Batas confidence diatur lewat
 `MIN_CONFIDENCE` di `backend/app/detector.py`. Gambar dan riwayat disimpan di `backend/data/`.
 
 ## API prediksi
 
 `POST /api/detections` menerima gambar di field form `file`. Tambahkan `?save=false` agar hasil tidak
-masuk riwayat (dipakai kamera). Koordinat adalah pecahan 0-1 dari lebar dan tinggi gambar:
+masuk riwayat. Koordinat adalah pecahan 0-1 dari lebar dan tinggi gambar:
 
 ```json
-{"label": "leaf_anomaly", "boxes": [{"label": "leaf_anomaly", "confidence": 0.91, "x1": 0.12, "y1": 0.2, "x2": 0.64, "y2": 0.83}]}
+{"label": "leaf_anomaly", "boxes": [{"label": "color_anomaly", "confidence": 0.91, "x1": 0.12, "y1": 0.2, "x2": 0.64, "y2": 0.83}]}
 ```
 
 Jika disimpan, respons juga berisi `id` dan `created_at`. Tanpa model, API menjawab 503.
 `GET /api/model` memberi status model.
+
+## API video dan webcam
+
+- `POST /api/videos`: unggah MP4 (maks. 200 MB) di field `file`, lalu pantau `GET /api/videos/{id}` sampai
+  `status` bernilai `done` atau `error`. Video hasil ada di `GET /api/videos/{id}/file`.
+  `DELETE /api/videos/{id}` membatalkan proses dan menghapus hasilnya.
+- `POST /api/live/{sesi}`: kirim frame webcam satu per satu. `DELETE /api/live/{sesi}` mengakhiri sesi.
+
+ByteTrack memberi tiap objek `track_id` yang tetap antar-frame. `unique` hanya menghitung objek yang terlihat
+minimal 5 frame. Objek yang keluar lalu masuk lagi ke gambar dapat dihitung sebagai objek baru. Video hasil
+berupa MP4 di Windows dan WebM di sistem lain, tanpa suara. Maksimal lima hasil video disimpan sementara, dan
+semuanya dihapus saat backend dimulai ulang.
 
 ## Pemeriksaan
 

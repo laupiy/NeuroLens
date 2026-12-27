@@ -35,12 +35,15 @@ export default function Dashboard() {
             Periksa daun jambu bijimu sejak dini
           </h1>
           <p className="mt-3 max-w-xl leading-relaxed text-beige/80">
-            Unggah foto atau arahkan kamera. NeuroLens menandai daun <i>Psidium guajava</i> yang
+            Unggah foto atau video, atau arahkan kamera. NeuroLens menandai daun <i>Psidium guajava</i> yang
             sehat dan yang menunjukkan anomali.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/deteksi" className="btn focus-visible:outline-beige">
               <Icon name="leaf" /> Deteksi gambar
+            </Link>
+            <Link href="/deteksi/video" className="btn bg-beige hover:bg-beige/90 focus-visible:outline-beige">
+              <Icon name="video" /> Deteksi video
             </Link>
             <Link href="/kamera" className="btn bg-beige hover:bg-beige/90 focus-visible:outline-beige">
               <Icon name="camera" /> Buka kamera
