@@ -60,6 +60,12 @@ def delete(detection_id: int) -> bool:
     return found
 
 
+def get(detection_id: int) -> dict | None:
+    with closing(_connect()) as conn:
+        row = conn.execute("SELECT * FROM detections WHERE id = ?", (detection_id,)).fetchone()
+    return _to_dict(row) if row else None
+
+
 def stats() -> dict:
     with closing(_connect()) as conn:
         row = conn.execute(

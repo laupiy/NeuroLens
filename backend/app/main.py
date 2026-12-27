@@ -10,8 +10,9 @@ import cv2
 import numpy as np
 from fastapi import FastAPI, HTTPException, Path, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel
 
-from . import db, detector, video
+from . import db, detector, expert, video
 from .tracking import TrackSession
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -58,6 +59,37 @@ def model_status():
     except detector.ModelUnavailable as error:
         return {"available": False, "message": str(error)}
     return {"available": True, "message": "Model YOLOv8 siap digunakan."}
+
+
+class DiagnosisRequest(BaseModel):
+    symptoms: dict[str, float] = {}
+    detection_id: int | None = None
+
+
+@app.get("/api/symptoms")
+def list_symptoms():
+    return [{"code": c, "text": t} for c, (t, _) in expert.SYMPTOMS.items() if c.startswith("G")]
+
+
+@app.post("/api/diagnoses")
+def create_diagnosis(request: DiagnosisRequest):
+    """Combine the user's answers with what YOLOv8 found in a saved detection."""
+    if any(not c.startswith("G") or c not in expert.SYMPTOMS or not 0 < v <= 1 for c, v in request.symptoms.items()):
+        raise HTTPException(422, "Gejala atau nilai keyakinan tidak valid.")
+    facts = dict(request.symptoms)
+    detected = []
+    if request.detection_id is not None:
+        detection = db.get(request.detection_id)
+        if detection is None:
+            raise HTTPException(404, "Hasil deteksi tidak ditemukan.")
+        for code, (text, label) in expert.SYMPTOMS.items():
+            scores = [b["confidence"] for b in detection["boxes"] if b["label"] == label]
+            if scores:
+                detected.append(text)
+                facts[code] = max(facts.get(code, 0), *scores)
+    if not facts:
+        raise HTTPException(400, "Pilih minimal satu gejala.")
+    return {"detected": detected, "results": expert.diagnose(facts)}
 
 
 @app.get("/api/stats")

@@ -99,3 +99,14 @@ semuanya dihapus saat backend dimulai ulang.
 cd backend; .venv\Scripts\python -m pytest
 cd frontend; npx tsc --noEmit; npm run lint; npm run build
 ```
+
+## Sistem pakar (Kecerdasan Buatan: reasoning)
+
+Forward chaining dan certainty factor di `backend/app/expert.py`, lewat `GET /api/symptoms` dan `POST /api/diagnoses`.
+`chewing_damage` menjadi gejala G04. `color_anomaly` hanya menguatkan jawaban pengguna (V01).
+Nilai CF adalah draf dan wajib divalidasi pakar. Rujukan daftar hama dan penyakit:
+
+- https://repository.ipb.ac.id/handle/123456789/52832
+- https://repository.ipb.ac.id/handle/123456789/79548
+
+Notebook untuk laporan: `training/NeuroLens_training.ipynb`.
